@@ -22,7 +22,7 @@ def experiment(T, noiselevel, interval):
     i_count = 0
     current_interval = interval
 
-    while n_count + 2 * int(np.ceil(((3/2)**(4*i_count)) * (np.log(T))**2)) <= T/4:
+    while n_count + 2 * int(np.ceil(((3/2)**(4*(i_count + 1))) * (np.log(T))**2)) <= (2/3) * T:
 
         i_count += 1
 
@@ -90,11 +90,11 @@ def experiment(T, noiselevel, interval):
     return np.sqrt(T)*(mu_hat - f_star)
 
 # -------------------------
-# Run 500 experiments
+# Run 5000 experiments
 # -------------------------
 
 T = 500000
-noiselevel = 0.25
+noiselevel = 0.5  # sigma = sqrt(0.25) so variance sigma^2 = 0.25
 Nrep = 5000
 
 results = []

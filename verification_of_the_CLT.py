@@ -16,13 +16,14 @@ f_star = concave_f(x_star)
 # Algorithm 2
 # =====================================================
 
-def algorithm2(T, sigma=0.25):
+def algorithm2(T, sigma=0.5):
 
     # -------------------------
     # Stage 1: Bisection
     # -------------------------
 
     interval = [0.0, 1.0]
+    prev_interval = interval.copy()
 
     gamma1 = 1/6
     gamma2 = 2/3
@@ -38,6 +39,8 @@ def algorithm2(T, sigma=0.25):
 
         if used + 2*Nk > budget1:
             break
+
+        prev_interval = interval.copy()
 
         left = interval[0] + (interval[1]-interval[0])/3
         right = interval[0] + 2*(interval[1]-interval[0])/3
@@ -64,6 +67,7 @@ def algorithm2(T, sigma=0.25):
 
     budget2 = int(gamma2*T)
 
+    theta = prev_interval
     x = (interval[0]+interval[1])/2
 
     c0 = 1
@@ -88,14 +92,14 @@ def algorithm2(T, sigma=0.25):
 
             xp = np.clip(
                 x + h*U,
-                interval[0],
-                interval[1]
+                theta[0],
+                theta[1]
             )
 
             xm = np.clip(
                 x - h*U,
-                interval[0],
-                interval[1]
+                theta[0],
+                theta[1]
             )
 
             fp = (
@@ -120,8 +124,8 @@ def algorithm2(T, sigma=0.25):
 
         x = np.clip(
             x,
-            interval[0],
-            interval[1]
+            theta[0],
+            theta[1]
         )
 
         spent += 2*m
@@ -145,11 +149,7 @@ def algorithm2(T, sigma=0.25):
 
     mu_hat = np.mean(rewards)
 
-    regret = (
-        f_star - concave_f(x)
-    ) * T
-
-    return mu_hat, x, regret
+    return mu_hat, x
 
 # =====================================================
 # CLT Experiment
@@ -162,7 +162,7 @@ vals = []
 
 for _ in range(Nrep):
 
-    mu_hat, _, _ = algorithm2(T)
+    mu_hat, _ = algorithm2(T)
 
     vals.append(
         np.sqrt(T)*(mu_hat-f_star)

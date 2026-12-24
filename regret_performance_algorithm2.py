@@ -24,13 +24,19 @@ def experiment1(T, noiselevel, interval):
 
     regret = 0
 
+    gamma1 = 1/6
+    gamma2 = 2/3
+    prev_interval = interval.copy()
+
     # -------------------------
     # Stage 1: Bisection Search
     # -------------------------
 
     while n_count + 2 * int(
-        np.ceil(((3/2)**(4*i_count)) * (np.log(T))**2)
-    ) <= T/3:
+        np.ceil(((3/2)**(4*(i_count + 1))) * (np.log(T))**2)
+    ) <= gamma1 * T:
+
+        prev_interval = current_interval.copy()
 
         i_count += 1
 
@@ -100,10 +106,13 @@ def experiment1(T, noiselevel, interval):
         + current_interval[1]
     ) / 2
 
+    theta = prev_interval
+    spent = 0
+    budget2 = gamma2 * T
     m0 = 2
     j_count = 1
 
-    while n_count + int(np.ceil(m0*j_count**2)) < T:
+    while spent + 2 * int(np.ceil(m0*j_count**2)) <= budget2:
 
         h = j_count**(-0.5)
 
@@ -117,14 +126,14 @@ def experiment1(T, noiselevel, interval):
 
             x_plus = np.clip(
                 x + h*U,
-                current_interval[0],
-                current_interval[1]
+                theta[0],
+                theta[1]
             )
 
             x_minus = np.clip(
                 x - h*U,
-                current_interval[0],
-                current_interval[1]
+                theta[0],
+                theta[1]
             )
 
             noisy_plus = (
@@ -165,10 +174,11 @@ def experiment1(T, noiselevel, interval):
 
         x = np.clip(
             x,
-            current_interval[0],
-            current_interval[1]
+            theta[0],
+            theta[1]
         )
 
+        spent += 2*m
         n_count += 2*m
         j_count += 1
 
@@ -220,7 +230,7 @@ for T in T_values:
 
         _, regret = experiment1(
             T=T,
-            noiselevel=0.25,
+            noiselevel=0.5,
             interval=[0,1]
         )
 
